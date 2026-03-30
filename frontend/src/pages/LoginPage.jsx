@@ -3,10 +3,10 @@ import { useAuth } from '../context/AuthContext'
 import { login as apiLogin } from '../api/tasks'
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, authMessage } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(authMessage || '')
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e) {
@@ -28,6 +28,7 @@ export default function LoginPage() {
     <div className="auth-page">
       <div className="auth-card">
         <h1>Sign in</h1>
+        {error && <p className="error-msg">{error}</p>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -53,8 +54,6 @@ export default function LoginPage() {
               required
             />
           </div>
-
-          {error && <p className="error-msg">{error}</p>}
 
           <button className="btn btn-primary" type="submit" disabled={loading}>
             {loading ? 'Signing in…' : 'Sign in'}

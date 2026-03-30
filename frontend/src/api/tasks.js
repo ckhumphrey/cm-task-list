@@ -1,5 +1,8 @@
 const BASE = 'http://localhost:8080/api'
 
+let onUnauthenticated = null
+export function setLogoutHandler(fn) { onUnauthenticated = fn }
+
 function authHeaders(token) {
   return {
     'Content-Type': 'application/json',
@@ -9,6 +12,13 @@ function authHeaders(token) {
 
 async function handleResponse(res) {
   if (res.status === 204) return null
+  if (res.status === 401) {
+    const authMessage = 'Session expired. Please sign in again.'
+    if (onUnauthenticated) onUnauthenticated(authMessage)
+    const err = new Error(authMessage)
+    err.status = 401
+    throw err
+  }
   const data = await res.json()
   if (!res.ok) {
     const message = data.errors
@@ -27,7 +37,11 @@ export async function login(username, password) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password }),
   })
-  return handleResponse(res)
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    throw new Error(data.message || 'Invalid credentials')
+  }
+  return res.json()
 }
 
 // Tasks
